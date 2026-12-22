@@ -1,0 +1,24 @@
+{
+ "generator": "challenges/exposure/test/world_1.py make_quarter",
+ "default_volume": {
+  "kwargs": {},
+  "seeds": [
+   616425781,
+   344838353,
+   781323384,
+   964488728,
+   502417500,
+   912119779,
+   1976529244,
+   1509240634
+  ]
+ },
+ "largest_volume": {
+  "kwargs": "world_1.largest() -> deployments=300,teams=20,packages=100,advisories=600,days=180",
+  "seeds": [
+   1854057780,
+   569900799
+  ]
+ },
+ "second_set": "derived at gate: int(first 8 hex of candidate commit,16) + i for i in 0..7 (default), +100 (largest)"
+}
