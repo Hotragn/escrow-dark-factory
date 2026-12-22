@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# nonet-check: `python -m harness run` with the nonet substitute for isolated mode.
+# Same arguments as `harness run`. Holds the box-wide harness lock while it runs.
+# NONET_HARNESS_ROOT: the kickoff checkout to use (default /workspace/darkfactory/challenge-repo).
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="${NONET_HARNESS_ROOT:-$PWD}"
+py="${NONET_PYTHON:-$root/.venv/bin/python}"
+[ -x "$py" ] || py="$(command -v python3)"
+lock=/tmp/claude-1000/darkfactory-harness.lock
+mkdir -p "$(dirname "$lock")"
+cd "$root"
+export NONET_HARNESS_ROOT="$root"
+exec flock "$lock" "$py" -I "$here/nonet_check.py" "$@"
