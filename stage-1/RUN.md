@@ -12,4 +12,6 @@ docker build -t exposure-s1 . && docker run --rm -e PORT=8080 -p 8080:8080 expos
   volume on `/data` (`-v exposure-data:/data`) to keep it across containers as well.
 - No network access is needed at run time: Python standard library only.
 - `GET /health` answers `200` once state has been loaded.
-- `EXPOSURE_PLANNER=reference` switches plans to the §14 starting policy (default: improved).
+- Planner choice: unset `EXPOSURE_PLANNER` (or `improved`) runs the improved planner; add
+  `-e EXPOSURE_PLANNER=reference` to `docker run` for the §14 starting policy, e.g.
+  `docker run --rm -e PORT=8080 -e EXPOSURE_PLANNER=reference -p 8080:8080 exposure-s1`.
