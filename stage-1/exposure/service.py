@@ -74,7 +74,7 @@ class Service:
         if store is not None:
             doc, entries = store.load()
             if doc is not None:
-                self.state = self._decode(doc)
+                self.state = self._decode(json.loads(doc))
             for entry in entries:
                 self._replay(entry)
             store.rebase(self._encode(self.state))     # compact on every start
@@ -90,8 +90,7 @@ class Service:
 
     @staticmethod
     def _decode(doc) -> State:
-        if isinstance(doc, str):
-            doc = json.loads(doc)
+        """A parsed export document as state; anything else is `Invalid` (spec §13)."""
         if not isinstance(doc, dict) or doc.get("format") != EXPORT_FORMAT or \
                 not isinstance(doc.get("state"), str) or not isinstance(doc.get("signature"), str):
             raise v.Invalid("not a document this service exported")
@@ -100,8 +99,8 @@ class Service:
             raise v.Invalid("not a document this service exported")
         try:
             return State.from_json(json.loads(doc["state"]))
-        except (ValueError, KeyError, TypeError) as exc:
-            raise v.Invalid(f"unreadable document: {exc}") from None
+        except Exception as exc:  # pylint: disable=broad-except
+            raise v.Invalid(f"unreadable document: {exc!r}") from None
 
     # ---- entry point ------------------------------------------------------------------
 

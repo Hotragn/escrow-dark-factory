@@ -2,6 +2,7 @@
 Each check names the spec section it covers. Resets the service several times."""
 import http.client
 import json
+import os
 import sys
 import threading
 from urllib.parse import urlsplit
@@ -244,6 +245,10 @@ def main():
     s, doc = call("GET", "/_test/export")
     check("export", s, 200)
     check("import foreign", code(call("POST", "/_test/import", {"teams": []})), (422, "validation_failed"))
+    for junk in [b'"x"', b'"abc"', b'5', b'null', b'[]', b'{}', b'true', b'1.5', b'{"x":1}', b'',
+                 json.dumps(json.dumps(doc)).encode(), b'{"format":"exposure-export/1","state":"{}","signature":1}']:
+        check(f"import junk {junk[:20]!r}", code(call("POST", "/_test/import", raw=junk)), (422, "validation_failed"))
+    check("import junk changed nothing", call("GET", "/summary", token="O")[1]["day"], 0)
     tampered = dict(doc)
     tampered["state"] = doc["state"].replace('"day":0', '"day":5', 1)
     check("import tampered", code(call("POST", "/_test/import", tampered)), (422, "validation_failed"))
@@ -252,6 +257,11 @@ def main():
     check("import restored", call("GET", "/summary", token="O")[1]["day"], 0)
     check("import key gone", call("POST", "/releases", {"package": "p", "version": "2.0.0", "day": 1},
                                   token="F", key="X1")[0], 201)
+    if os.environ.get("SKIP_CONCURRENCY"):
+        print(f"{N[0] - len(FAILS)}/{N[0]} checks passed (concurrency skipped)")
+        for f in FAILS:
+            print("FAIL", f)
+        sys.exit(1 if FAILS else 0)
     # concurrency: 50 same-key releases -> one 201 body repeated, one release
     reset()
     results = []
