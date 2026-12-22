@@ -20,6 +20,11 @@ class Server(ThreadingHTTPServer):
 def make_handler(service: Service):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        # One send per response: headers and body leave together (buffered wfile, flushed
+        # by BaseHTTPRequestHandler after each request) and Nagle is off, so no response
+        # waits ~40 ms for the client's delayed ACK.
+        wbufsize = 64 * 1024
+        disable_nagle_algorithm = True
         server_version = "exposure/1"
         sys_version = ""
 
